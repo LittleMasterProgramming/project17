@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="bn" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>সোনার আলো - Sonar Alo | AI Accessibility Companion</title>
+  <meta name="description" content="Interactive AI Accessibility Companion prototype for Bangladesh with high-contrast tactile visuals, dual-language prompts, and natural Bangla spoken audio feedback.">
+
+  <!-- Google Fonts: Hind Siliguri (Bangla) & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Material Symbols Outlined -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Hind Siliguri"', '"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              bg: '#0b1326',
+              surface: '#222a3d',
+              card: '#2d3449',
+              yellow: '#facc15',
+              cyan: '#7bd0ff',
+              sos: '#93000a',
+              text: '#dae2fd',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --pt-safe: env(safe-area-inset-top, 0px);
+      --pb-safe: env(safe-area-inset-bottom, 0px);
+    }
+    .pt-safe { padding-top: var(--pt-safe); }
+    .pb-safe { padding-bottom: var(--pb-safe); }
+
+    /* Material symbols optical size */
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 1, 'wght' 600, 'GRAD' 0, 'opsz' 28;
+      user-select: none;
+    }
+
+    /* Tactile button tactile feedback & 3D shadow */
+    .tactile-btn {
+      box-shadow: 0 5px 0 rgba(0, 0, 0, 0.45), 0 10px 20px rgba(0, 0, 0, 0.3);
+      transition: all 0.15s ease-out;
+    }
+    .tactile-btn:active {
+      transform: translateY(3px) scale(0.98);
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.45);
+    }
+
+    .tactile-btn-sm {
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.4);
+      transition: all 0.12s ease-out;
+    }
+    .tactile-btn-sm:active {
+      transform: translateY(2px) scale(0.96);
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.4);
+    }
+
+    /* Custom high-contrast outline for focus accessibility */
+    button:focus-visible, a:focus-visible {
+      outline: 4px solid #facc15;
+      outline-offset: 3px;
+    }
+
+    /* Pulse wave visualizer */
+    @keyframes barWave {
+      0%, 100% { height: 10px; }
+      50% { height: 26px; }
+    }
+    .wave-bar {
+      animation: barWave 1.2s ease-in-out infinite;
+    }
+    .wave-bar:nth-child(2) { animation-delay: 0.2s; }
+    .wave-bar:nth-child(3) { animation-delay: 0.4s; }
+    .wave-bar:nth-child(4) { animation-delay: 0.1s; }
+  </style>
+</head>
+<body class="bg-[#0b1326] text-[#dae2fd] antialiased selection:bg-[#facc15] selection:text-[#000000] font-sans">
+  <div id="root">
+    <div class="min-h-screen w-full bg-[#0b1326] text-[#dae2fd] flex flex-col items-center selection:bg-[#facc15] selection:text-[#000000] relative">
+      
+      <!-- Top Accessible Navigation Bar -->
+      <header class="fixed top-0 inset-x-0 z-50 bg-[#0b1326]/95 backdrop-blur-xl pt-safe shadow-[0_4px_20px_rgba(0,0,0,0.45)] border-b border-[#222a3d]">
+        <div class="h-20 px-4 max-w-xl mx-auto flex items-center justify-between gap-2">
+          
+          <!-- Brand Logo & Title -->
+          <div id="brand-header" onclick="speakText('সোনার আলো - কৃত্রিম বুদ্ধিমত্তা চালিত প্রবেশগম্য সহচর। আপনি মূল পাতায় আছেন।')" class="flex items-center gap-2 cursor-pointer select-none" role="banner" title="সোনার আলো - Sonar Alo">
+            <div class="w-11 h-11 rounded-full bg-[#facc15] flex items-center justify-center shadow-md">
+              <span class="material-symbols-outlined text-[#3c2f00] text-[28px]">wb_sunny</span>
+            </div>
+            <div class="flex flex-col">
+              <span class="text-2xl font-bold text-[#ffecb9] leading-none tracking-tight">সোনার আলো</span>
+              <span class="text-xs text-[#7bd0ff] font-extrabold tracking-widest uppercase mt-0.5">SONAR ALO</span>
+            </div>
+          </div>
+
+          <!-- Top Quick Action Buttons -->
+          <div class="flex items-center gap-2">
+            <!-- Speech Rate Cycle Toggle Button -->
+            <button id="btn-speech-rate" onclick="toggleSpeechRate()" aria-label="কণ্ঠস্বরের গতি পরিবর্তন করুন, বর্তমান গতি ১.০x" class="h-11 px-3 bg-[#facc15] active:scale-95 text-[#000000] rounded-lg flex items-center justify-center gap-1 font-bold text-sm tactile-btn-sm transition-all" type="button">
+              <span class="material-symbols-outlined text-[20px]">volume_up</span>
+              <span id="speech-rate-label" class="font-extrabold">১.০x</span>
+            </button>
+
+            <!-- Emergency SOS Top Shortcut -->
+            <button id="btn-header-sos" onclick="openModal('modal-sos')" aria-label="জরুরি সহায়তা / Emergency SOS Help" class="w-11 h-11 bg-[#93000a] text-[#ffdad6] border border-[#ffb4ab]/40 active:scale-90 rounded-lg flex items-center justify-center tactile-btn-sm" type="button">
+              <span class="material-symbols-outlined text-[26px]">sos</span>
+            </button>
+
+            <!-- Settings & Accessibility Profile Button -->
+            <button id="btn-header-profile" onclick="openModal('modal-settings')" aria-label="প্রবেশগম্যতা ও সেটিংস / Settings" class="w-10 h-10 rounded-full bg-[#2d3449] border border-[#7bd0ff]/40 flex items-center justify-center text-[#7bd0ff] active:scale-95 transition-transform" type="button">
+              <span class="material-symbols-outlined text-[20px]">accessibility_new</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Application Container -->
+      <main class="w-full max-w-xl mx-auto flex-1 flex flex-col pt-20 px-4 min-h-[calc(100vh-80px)]">
+        <div class="flex flex-col w-full gap-4 select-none pb-28 pt-2">
+          
+          <!-- User Status & Spoken Time Header -->
+          <section aria-label="ব্যবহারকারীর তথ্য ও অডিও স্থিতি" class="flex flex-col gap-2">
+            <div class="flex items-center justify-between bg-[#222a3d] border border-[#2d3449] rounded-2xl p-3.5 shadow-md">
+              <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-full bg-[#facc15] flex items-center justify-center shadow-sm">
+                  <span class="material-symbols-outlined text-[#3c2f00] text-[30px]" id="greeting-icon">wb_twilight</span>
+                </div>
+                <div class="flex flex-col">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span id="greeting-text" class="text-xl font-bold text-[#ffecb9] leading-tight">শুভ সময়</span>
+                    <span id="greeting-en" class="text-sm text-[#7bd0ff] font-bold">(Welcome)</span>
+                  </div>
+                  <span id="location-time-label" class="text-sm text-[#d1c6ab] flex items-center gap-1 mt-0.5">
+                    <span class="material-symbols-outlined text-[18px] text-[#facc15]">location_on</span>
+                    ঢাকা • সময় লোড হচ্ছে...
+                  </span>
+                </div>
+              </div>
+              
+              <!-- Speak Current Time Button -->
+              <button id="btn-speak-current-time" onclick="speakCurrentTime()" aria-label="সময় শুনুন / Speak Current Time" class="w-12 h-12 rounded-xl bg-[#2d3449] active:scale-90 flex items-center justify-center text-[#facc15] border border-[#4d4632] tactile-btn-sm transition-transform cursor-pointer" type="button" title="বর্তমান সময় শুনুন">
+                <span class="material-symbols-outlined text-[26px]">volume_up</span>
+              </button>
+            </div>
+
+            <!-- Audio Guidance Banner -->
+            <div id="audio-guidance-banner" onclick="speakGuidanceRule()" class="bg-[#00a6e0] cursor-pointer rounded-2xl p-3.5 flex items-start gap-3 shadow-md border border-[#38bdf8]/40 active:opacity-90" role="status">
+              <span class="material-symbols-outlined text-[#00374d] text-[32px] shrink-0 mt-0.5">spatial_audio_off</span>
+              <div class="flex flex-col">
+                <span class="text-lg text-[#00374d] font-black flex items-center gap-2">
+                  অডিও নির্দেশিকা সক্রিয়
+                  <span class="w-2.5 h-2.5 rounded-full bg-[#facc15] inline-block animate-ping"></span>
+                </span>
+                <span class="text-base text-[#001e2c] font-bold leading-snug">যেকোনো বাটন ১ বার চাপলে শুনবেন, ২ বার চাপলে খুলবে।</span>
+                <span class="text-xs text-[#00374d] font-extrabold tracking-wider uppercase mt-1">Tap once to hear • Double tap to open</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- 4 Primary Assistive Action Quadrants -->
+          <section aria-label="মূল চারটি সেবা / 4 Primary Assistive Actions" class="grid grid-cols-2 gap-3.5 w-full">
+            
+            <!-- Quadrant 1: SEE / CAMERA (দেখা) -->
+            <button id="quad-1" onclick="handleQuadClick(1, 'দেখা: ক্যামেরা দিয়ে টাকা, বস্তু ও লেখা শনাক্ত করুন।', 'modal-see')" aria-label="এক নম্বর: দেখা - ক্যামেরা দিয়ে টাকা ও লেখা শনাক্ত করুন" class="relative flex flex-col justify-between items-start p-4 min-h-[175px] rounded-2xl bg-[#facc15] text-[#000000] active:scale-95 transition-all text-left tactile-btn border-2 border-[#eab308] cursor-pointer" type="button">
+              <div class="w-full flex items-center justify-between">
+                <span class="w-10 h-10 rounded-full bg-[#0b1326] text-[#ffecb9] text-xl flex items-center justify-center font-black shadow-md border border-[#4d4632]">১</span>
+                <span class="material-symbols-outlined text-[42px] text-[#000000]">visibility</span>
+              </div>
+              <div class="flex flex-col mt-2 w-full">
+                <span class="text-3xl text-[#000000] font-black leading-none tracking-tight">দেখা</span>
+                <span class="text-sm text-[#000000] uppercase tracking-wider font-extrabold mt-1">SEE / CAMERA</span>
+                <span class="text-xs text-[#1e293b] font-bold mt-1 line-clamp-2 leading-tight">টাকা, বস্তু ও লেখা শনাক্ত করুন</span>
+              </div>
+            </button>
+
+            <!-- Quadrant 2: LISTEN (শোনা) -->
+            <button id="quad-2" onclick="handleQuadClick(2, 'শোনা: খবর, রেডিও ও জরুরি বার্তা পড়ে শোনানো।', 'modal-listen')" aria-label="দুই নম্বর: শোনা - খবর ও বার্তা পড়ে শোনানো" class="relative flex flex-col justify-between items-start p-4 min-h-[175px] rounded-2xl bg-[#2d3449] text-[#facc15] active:scale-95 transition-all text-left tactile-btn border-2 border-[#475569] cursor-pointer" type="button">
+              <div class="w-full flex items-center justify-between">
+                <span class="w-10 h-10 rounded-full bg-[#facc15] text-[#000000] text-xl flex items-center justify-center font-black shadow-md">২</span>
+                <span class="material-symbols-outlined text-[42px] text-[#facc15]">graphic_eq</span>
+              </div>
+              <div class="flex flex-col mt-2 w-full">
+                <span class="text-3xl text-[#ffecb9] font-black leading-none tracking-tight">শোনা</span>
+                <span class="text-sm text-[#ffe083] uppercase tracking-wider font-extrabold mt-1">LISTEN</span>
+                <span class="text-xs text-[#dae2fd] font-medium mt-1 line-clamp-2 leading-tight">খবর ও বার্তা পড়ে শোনানো</span>
+              </div>
+            </button>
+
+            <!-- Quadrant 3: SIMPLIFY (সহজ করা) -->
+            <button id="quad-3" onclick="handleQuadClick(3, 'সহজ করা: সরকারি ফর্ম, কাগজের নোটিশ ও প্রেসক্রিপশন সহজ ভাষায় ব্যাখ্যা।', 'modal-simplify')" aria-label="তিন নম্বর: সহজ করা - ফর্ম ও কঠিন কাগজ সহজ ভাষায়" class="relative flex flex-col justify-between items-start p-4 min-h-[175px] rounded-2xl bg-[#2d3449] text-[#facc15] active:scale-95 transition-all text-left tactile-btn border-2 border-[#475569] cursor-pointer" type="button">
+              <div class="w-full flex items-center justify-between">
+                <span class="w-10 h-10 rounded-full bg-[#facc15] text-[#000000] text-xl flex items-center justify-center font-black shadow-md">৩</span>
+                <span class="material-symbols-outlined text-[42px] text-[#facc15]">description</span>
+              </div>
+              <div class="flex flex-col mt-2 w-full">
+                <span class="text-3xl text-[#ffecb9] font-black leading-none tracking-tight">সহজ করা</span>
+                <span class="text-sm text-[#ffe083] uppercase tracking-wider font-extrabold mt-1">SIMPLIFY</span>
+                <span class="text-xs text-[#dae2fd] font-medium mt-1 line-clamp-2 leading-tight">ফর্ম ও কঠিন কাগজ সহজ ভাষায়</span>
+              </div>
+            </button>
+
+            <!-- Quadrant 4: NAVIGATE (পথ দেখানো) -->
+            <button id="quad-4" onclick="handleQuadClick(4, 'পথ দেখানো: কণ্ঠস্বরে হাসপাতাল, বাজার ও গন্তব্যের পথ নির্দেশ।', 'modal-navigate')" aria-label="চার নম্বর: পথ দেখানো - কণ্ঠস্বরে গন্তব্যের পথ নির্দেশ" class="relative flex flex-col justify-between items-start p-4 min-h-[175px] rounded-2xl bg-[#facc15] text-[#000000] active:scale-95 transition-all text-left tactile-btn border-2 border-[#eab308] cursor-pointer" type="button">
+              <div class="w-full flex items-center justify-between">
+                <span class="w-10 h-10 rounded-full bg-[#0b1326] text-[#ffecb9] text-xl flex items-center justify-center font-black shadow-md border border-[#4d4632]">৪</span>
+                <span class="material-symbols-outlined text-[42px] text-[#000000]">explore</span>
+              </div>
+              <div class="flex flex-col mt-2 w-full">
+                <span class="text-3xl text-[#000000] font-black leading-none tracking-tight">পথ দেখানো</span>
+                <span class="text-sm text-[#000000] uppercase tracking-wider font-extrabold mt-1">NAVIGATE</span>
+                <span class="text-xs text-[#1e293b] font-bold mt-1 line-clamp-2 leading-tight">কণ্ঠস্বরে গন্তব্যের পথ নির্দেশ</span>
+              </div>
+            </button>
+          </section>
+
+          <!-- Live Audio HUD Feed -->
+          <div id="speech-hud" onclick="repeatCurrentHudSpeech()" class="w-full bg-[#222a3d] border-2 border-[#7bd0ff]/50 rounded-2xl p-3.5 flex items-center justify-between gap-3 shadow-md cursor-pointer active:scale-98 transition-all" title="সর্বশেষ বার্তাটি পুনরায় শুনুন">
+            <div class="flex items-center gap-3 flex-1 min-w-0">
+              <div class="w-10 h-10 rounded-full bg-[#7bd0ff] flex items-center justify-center shrink-0 shadow-sm">
+                <span class="material-symbols-outlined text-[#00354a] text-[24px]">graphic_eq</span>
+              </div>
+              <div class="flex flex-col flex-1 min-w-0">
+                <span id="speech-text" class="text-base text-[#dae2fd] font-bold leading-tight truncate">আপনি মূল পাতায় আছেন</span>
+              </div>
+            </div>
+            <span class="text-xs text-[#ffe083] bg-[#0b1326] px-2.5 py-1 rounded-full border border-[#4d4632] uppercase tracking-wider shrink-0 font-black">Live Audio</span>
+          </div>
+
+          <!-- Voice Commands Help Section -->
+          <section aria-label="ভয়েস কমান্ড টিপস" class="flex flex-col bg-[#131b2e] rounded-2xl p-4 shadow-lg border border-[#2d3449] gap-2.5">
+            <div class="flex items-center gap-2">
+              <span class="material-symbols-outlined text-[#facc15] text-[28px]">tips_and_updates</span>
+              <span class="text-lg text-[#ffecb9] font-black">কীভাবে মুখে বলবেন?</span>
+            </div>
+            <div class="bg-[#2d3449] rounded-xl p-3 flex flex-col gap-2 border border-[#475569]/50">
+              <div class="flex items-center gap-2.5">
+                <span class="w-3 h-3 rounded-full bg-[#facc15] shrink-0"></span>
+                <span class="text-base text-[#dae2fd] font-bold">বলুন: <span class="text-[#facc15] font-black">"১"</span> বা <span class="text-[#facc15] font-black">"দেখা"</span></span>
+              </div>
+              <div class="flex items-center gap-2.5">
+                <span class="w-3 h-3 rounded-full bg-[#7bd0ff] shrink-0"></span>
+                <span class="text-base text-[#dae2fd] font-bold">বলুন: <span class="text-[#7bd0ff] font-black">"হাসপাতাল যাব"</span> বা <span class="text-[#7bd0ff] font-black">"খবর পড়ো"</span></span>
+              </div>
+              <span class="text-xs text-[#d1c6ab] font-medium border-t border-[#475569]/40 pt-1.5 mt-0.5">
+                Say "1", "See", "Hospital", or "Read News" anytime via bottom microphone.
+              </span>
+            </div>
+          </section>
+
+          <!-- Emergency SOS Big Bottom Action Button -->
+          <button id="btn-bottom-emergency" onclick="openModal('modal-sos')" aria-label="জরুরি সাহায্য ও হেল্পলাইন" class="w-full bg-[#93000a] text-[#ffdad6] p-4 rounded-2xl flex items-center justify-between active:scale-98 tactile-btn border-2 border-[#ffb4ab]/60 cursor-pointer" type="button">
+            <div class="flex items-center gap-3">
+              <div class="w-12 h-12 rounded-full bg-[#ffb4ab] text-[#690005] flex items-center justify-center font-bold shadow-md">
+                <span class="material-symbols-outlined text-[32px]">phone_in_talk</span>
+              </div>
+              <div class="flex flex-col text-left">
+                <span class="text-xl text-[#ffffff] font-black leading-tight">জরুরি সাহায্য (SOS)</span>
+                <span class="text-sm text-[#ffdad6] font-bold">১০৯ / ৯৯৯ হেল্পলাইন কল করুন</span>
+              </div>
+            </div>
+            <span class="material-symbols-outlined text-[32px] text-[#ffdad6]">arrow_forward_ios</span>
+          </button>
+
+        </div>
+      </main>
+
+      <!-- Persistent Floating Voice Dock -->
+      <aside aria-label="Persistent Voice Dock" class="fixed bottom-24 inset-x-4 max-w-xl mx-auto z-40 pointer-events-none">
+        <div class="pointer-events-auto w-full bg-[#222a3d]/95 backdrop-blur-xl border-2 border-[#facc15]/50 rounded-full p-2 flex items-center justify-between gap-3 shadow-[0_8px_24px_rgba(0,0,0,0.6)]">
+          
+          <!-- Mic Trigger -->
+          <button id="btn-voice-mic-trigger" onclick="triggerVoiceAssistant()" aria-label="কথা বলুন / Tap to speak voice assistant" class="w-14 h-14 rounded-full bg-[#facc15] text-[#000000] flex items-center justify-center active:scale-90 transition-transform tactile-btn shrink-0 cursor-pointer" type="button">
+            <span class="material-symbols-outlined text-[32px]" id="mic-icon">mic</span>
+          </button>
+
+          <!-- Visual Wave Indicator -->
+          <div onclick="triggerVoiceAssistant()" class="flex-1 flex items-center justify-center gap-1.5 px-2 cursor-pointer">
+            <span class="w-1.5 h-4 bg-[#7bd0ff] rounded-full wave-bar"></span>
+            <span class="w-1.5 h-7 bg-[#facc15] rounded-full wave-bar"></span>
+            <span class="w-1.5 h-5 bg-[#7bd0ff] rounded-full wave-bar"></span>
+            <span class="w-1.5 h-3 bg-[#facc15] rounded-full wave-bar"></span>
+            <div class="flex flex-col ml-2 text-left">
+              <span id="dock-status-bn" class="text-base font-black text-[#ffecb9] leading-tight">কথা বলুন</span>
+              <span id="dock-status-en" class="text-[11px] text-[#dae2fd] font-extrabold uppercase tracking-wider">TAP TO SPEAK</span>
+            </div>
+          </div>
+
+          <!-- Listen Screen Summary Button -->
+          <button id="btn-voice-listen-summary" onclick="readScreenSummary()" aria-label="শুনুন / Listen to Screen Summary" class="h-12 px-4 rounded-full bg-[#7bd0ff] active:bg-[#38bdf8] text-[#001e2c] flex items-center gap-1.5 font-bold text-sm tactile-btn-sm shrink-0 cursor-pointer" type="button">
+            <span class="material-symbols-outlined text-[22px]">hearing</span>
+            <span class="font-extrabold">শুনুন</span>
+          </button>
+
+        </div>
+      </aside>
+
+      <!-- Bottom Navigation Bar -->
+      <nav aria-label="Bottom Navigation Bar" class="fixed bottom-0 inset-x-0 z-50 pb-safe bg-[#060e20]/95 backdrop-blur-xl border-t border-[#222a3d] shadow-[0_-4px_24px_rgba(0,0,0,0.5)]">
+        <div class="flex justify-around items-center h-20 px-2 max-w-xl mx-auto">
+          
+          <button id="nav-btn-home" onclick="setNavTab('home')" aria-label="মূল পাতা (HOME)" aria-current="page" class="flex flex-col items-center justify-center min-w-[68px] min-h-[52px] rounded-xl px-2 py-1 transition-all text-[#facc15] font-black cursor-pointer" type="button">
+            <span class="material-symbols-outlined text-[28px] scale-110 drop-shadow-[0_0_8px_rgba(250,204,21,0.5)]">grid_view</span>
+            <span class="text-xs font-bold mt-1 tracking-tight">মূল পাতা</span>
+            <span class="w-1.5 h-1.5 rounded-full bg-[#facc15] mt-0.5" id="nav-dot-home"></span>
+          </button>
+
+          <button id="nav-btn-services" onclick="setNavTab('services')" aria-label="সেবা (SERVICES)" class="flex flex-col items-center justify-center min-w-[68px] min-h-[52px] rounded-xl px-2 py-1 transition-all text-[#d1c6ab] hover:text-[#ffffff] cursor-pointer" type="button">
+            <span class="material-symbols-outlined text-[28px]">explore</span>
+            <span class="text-xs font-bold mt-1 tracking-tight">সেবা</span>
+            <span class="w-1.5 h-1.5 rounded-full bg-transparent mt-0.5" id="nav-dot-services"></span>
+          </button>
+
+          <button id="nav-btn-messages" onclick="setNavTab('messages')" aria-label="বার্তা (MESSAGES)" class="flex flex-col items-center justify-center min-w-[68px] min-h-[52px] rounded-xl px-2 py-1 transition-all text-[#d1c6ab] hover:text-[#ffffff] cursor-pointer" type="button">
+            <span class="material-symbols-outlined text-[28px]">notifications</span>
+            <span class="text-xs font-bold mt-1 tracking-tight">বার্তা</span>
+            <span class="w-1.5 h-1.5 rounded-full bg-transparent mt-0.5" id="nav-dot-messages"></span>
+          </button>
+
+          <button id="nav-btn-settings" onclick="setNavTab('settings')" aria-label="সাহায্য (HELP)" class="flex flex-col items-center justify-center min-w-[68px] min-h-[52px] rounded-xl px-2 py-1 transition-all text-[#d1c6ab] hover:text-[#ffffff] cursor-pointer" type="button">
+            <span class="material-symbols-outlined text-[28px]">accessibility_new</span>
+            <span class="text-xs font-bold mt-1 tracking-tight">সাহায্য</span>
+            <span class="w-1.5 h-1.5 rounded-full bg-transparent mt-0.5" id="nav-dot-settings"></span>
+          </button>
+
+        </div>
+      </nav>
+
+      <!-- MODALS: Feature 1 (দেখা / See) -->
+      <div id="modal-see" class="hidden fixed inset-0 z-50 bg-[#060e20]/90 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-[#131b2e] border-t-2 sm:border-2 border-[#facc15] w-full max-w-xl rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl flex flex-col gap-4 text-left max-h-[90vh] overflow-y-auto">
+          <div class="flex items-center justify-between pb-3 border-b border-[#2d3449]">
+            <div class="flex items-center gap-3">
+              <span class="w-10 h-10 rounded-full bg-[#facc15] text-[#000] flex items-center justify-center font-black">১</span>
+              <div>
+                <h3 class="text-2xl font-black text-[#ffecb9]">দেখা (Camera Vision)</h3>
+                <p class="text-xs text-[#7bd0ff] font-bold">টাকা ও লেখা শনাক্তকরণ</p>
+              </div>
+            </div>
+            <button onclick="closeModal('modal-see')" class="w-10 h-10 rounded-full bg-[#2d3449] text-white flex items-center justify-center text-xl font-bold">✕</button>
+          </div>
+          
+          <div class="bg-[#0b1326] border border-[#2d3449] rounded-2xl p-4 flex flex-col items-center text-center gap-3">
+            <div class="w-full h-44 rounded-xl bg-[#222a3d] border-2 border-dashed border-[#facc15]/40 flex flex-col items-center justify-center p-4 relative overflow-hidden">
+              <span class="material-symbols-outlined text-[54px] text-[#facc15] animate-pulse">photo_camera</span>
+              <p class="text-sm font-bold text-[#ffecb9] mt-2">ক্যামেরার সামনে টাকা বা ওষুধ ধরুন</p>
+              <p class="text-xs text-[#d1c6ab]">AI স্বয়ংক্রিয়ভাবে শনাক্ত করে বাংলায় বলে দেবে</p>
+            </div>
+            <div class="grid grid-cols-2 gap-2 w-full">
+              <button onclick="simulateScan('১০০ টাকার নতুন নোট শনাক্ত হয়েছে। নোটটি আসল।')" class="p-3 bg-[#2d3449] hover:bg-[#38435d] text-[#ffecb9] rounded-xl font-bold text-sm border border-[#475569] flex items-center justify-center gap-2">
+                <span class="material-symbols-outlined text-[20px] text-[#facc15]">payments</span>
+                ১০০ টাকা টেস্ট
+              </button>
+              <button onclick="simulateScan('প্যারাসিটামল ৫০০ মিলিগ্রাম ট্যাবলেট। দিনে দুবার খাওয়ার পর।')" class="p-3 bg-[#2d3449] hover:bg-[#38435d] text-[#ffecb9] rounded-xl font-bold text-sm border border-[#475569] flex items-center justify-center gap-2">
+                <span class="material-symbols-outlined text-[20px] text-[#7bd0ff]">medication</span>
+                ওষুধ টেস্ট
+              </button>
+            </div>
+            <div id="scan-result" class="w-full bg-[#222a3d] p-3 rounded-xl border border-[#7bd0ff]/50 text-left text-sm text-[#dae2fd] font-bold min-h-[50px] flex items-center">
+              ফলাফল শোনার জন্য যেকোনো টেস্ট বাটনে চাপুন।
+            </div>
+          </div>
+          <button onclick="closeModal('modal-see')" class="w-full py-3 bg-[#facc15] text-[#000] font-black rounded-xl text-base">বন্ধ করুন (Close)</button>
+        </div>
+      </div>
+
+      <!-- MODALS: Feature 2 (শোনা / Listen) -->
+      <div id="modal-listen" class="hidden fixed inset-0 z-50 bg-[#060e20]/90 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-[#131b2e] border-t-2 sm:border-2 border-[#7bd0ff] w-full max-w-xl rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl flex flex-col gap-4 text-left max-h-[90vh] overflow-y-auto">
+          <div class="flex items-center justify-between pb-3 border-b border-[#2d3449]">
+            <div class="flex items-center gap-3">
+              <span class="w-10 h-10 rounded-full bg-[#7bd0ff] text-[#001e2c] flex items-center justify-center font-black">২</span>
+              <div>
+                <h3 class="text-2xl font-black text-[#ffecb9]">শোনা (Audio Reader)</h3>
+                <p class="text-xs text-[#7bd0ff] font-bold">দৈনিক খবর ও বার্তা</p>
+              </div>
+            </div>
+            <button onclick="closeModal('modal-listen')" class="w-10 h-10 rounded-full bg-[#2d3449] text-white flex items-center justify-center text-xl font-bold">✕</button>
+          </div>
+          <div class="flex flex-col gap-2.5">
+            <div onclick="speakText('আজকের আবহাওয়া: ঢাকায় আকাশ আংশিক মেঘলা থাকবে এবং সর্বোচ্চ তাপমাত্রা থাকবে ২৮ ডিগ্রি সেলসিয়াস।')" class="p-4 bg-[#222a3d] hover:bg-[#2d3449] rounded-2xl border border-[#475569] cursor-pointer flex items-center justify-between">
+              <div>
+                <span class="text-base font-bold text-[#ffecb9] block">আজকের আবহাওয়া বার্তা</span>
+                <span class="text-xs text-[#d1c6ab]">তাপমাত্রা ও বৃষ্টির পূর্বাভাস শুনুন</span>
+              </div>
+              <span class="material-symbols-outlined text-[#facc15] text-[32px]">play_circle</span>
+            </div>
+            <div onclick="speakText('জাতীয় খবর: ডিজিটাল অন্তর্ভুক্তিতে বাংলাদেশের দৃষ্টিহীন ব্যক্তিদের জন্য নতুন সহজ সেবা কার্যক্রম উদ্বোধন করা হয়েছে।')" class="p-4 bg-[#222a3d] hover:bg-[#2d3449] rounded-2xl border border-[#475569] cursor-pointer flex items-center justify-between">
+              <div>
+                <span class="text-base font-bold text-[#ffecb9] block">প্রধান জাতীয় সংবাদ</span>
+                <span class="text-xs text-[#d1c6ab]">বাংলাদেশ সংবাদ সংস্থার প্রধান খবর</span>
+              </div>
+              <span class="material-symbols-outlined text-[#facc15] text-[32px]">play_circle</span>
+            </div>
+          </div>
+          <button onclick="closeModal('modal-listen')" class="w-full py-3 bg-[#7bd0ff] text-[#001e2c] font-black rounded-xl text-base">বন্ধ করুন (Close)</button>
+        </div>
+      </div>
+
+      <!-- MODALS: Feature 3 (সহজ করা / Simplify) -->
+      <div id="modal-simplify" class="hidden fixed inset-0 z-50 bg-[#060e20]/90 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-[#131b2e] border-t-2 sm:border-2 border-[#facc15] w-full max-w-xl rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl flex flex-col gap-4 text-left max-h-[90vh] overflow-y-auto">
+          <div class="flex items-center justify-between pb-3 border-b border-[#2d3449]">
+            <div class="flex items-center gap-3">
+              <span class="w-10 h-10 rounded-full bg-[#facc15] text-[#000] flex items-center justify-center font-black">৩</span>
+              <div>
+                <h3 class="text-2xl font-black text-[#ffecb9]">সহজ করা (Simplify Form)</h3>
+                <p class="text-xs text-[#7bd0ff] font-bold">জটিল কাগজ সহজ ভাষায়</p>
+              </div>
+            </div>
+            <button onclick="closeModal('modal-simplify')" class="w-10 h-10 rounded-full bg-[#2d3449] text-white flex items-center justify-center text-xl font-bold">✕</button>
+          </div>
+          <div class="flex flex-col gap-3">
+            <p class="text-sm text-[#dae2fd]">সরকারি আবেদনপত্র বা কঠিন কাগজের ছবি তুললে সোনার আলো ৩টি সহজ লাইনে বুঝিয়ে দেবে।</p>
+            <div onclick="speakText('ভাতা আবেদন সারসংক্ষেপ: ১ নম্বর- আপনার জাতীয় পরিচয়পত্রের ফটোকপি লাগবে। ২ নম্বর- ইউনিয়ন পরিষদ বা ওয়ার্ড অফিসে আগামী ১৫ তারিখের মধ্যে জমা দিতে হবে। ৩ নম্বর- কোনো ফি লাগবে না।')" class="p-4 bg-[#222a3d] hover:bg-[#2d3449] rounded-2xl border border-[#475569] cursor-pointer flex items-center justify-between">
+              <div>
+                <span class="text-base font-bold text-[#ffecb9] block">বয়স্ক ও প্রতিবন্ধী ভাতা ফরম</span>
+                <span class="text-xs text-[#d1c6ab]">সহজ ৩ বাক্যে শুনতে চাপুন</span>
+              </div>
+              <span class="material-symbols-outlined text-[#facc15] text-[32px]">volume_up</span>
+            </div>
+          </div>
+          <button onclick="closeModal('modal-simplify')" class="w-full py-3 bg-[#facc15] text-[#000] font-black rounded-xl text-base">বন্ধ করুন (Close)</button>
+        </div>
+      </div>
+
+      <!-- MODALS: Feature 4 (পথ দেখানো / Navigate) -->
+      <div id="modal-navigate" class="hidden fixed inset-0 z-50 bg-[#060e20]/90 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-[#131b2e] border-t-2 sm:border-2 border-[#7bd0ff] w-full max-w-xl rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl flex flex-col gap-4 text-left max-h-[90vh] overflow-y-auto">
+          <div class="flex items-center justify-between pb-3 border-b border-[#2d3449]">
+            <div class="flex items-center gap-3">
+              <span class="w-10 h-10 rounded-full bg-[#7bd0ff] text-[#001e2c] flex items-center justify-center font-black">৪</span>
+              <div>
+                <h3 class="text-2xl font-black text-[#ffecb9]">পথ দেখানো (GPS Navigation)</h3>
+                <p class="text-xs text-[#7bd0ff] font-bold">কণ্ঠস্বরে নিরাপদ গন্তব্য</p>
+              </div>
+            </div>
+            <button onclick="closeModal('modal-navigate')" class="w-10 h-10 rounded-full bg-[#2d3449] text-white flex items-center justify-center text-xl font-bold">✕</button>
+          </div>
+          <div class="flex flex-col gap-2.5">
+            <div onclick="speakText('নিকটবর্তী ফার্মেসি লাজ ফার্মা, দূরত্ব ১৫০ মিটার। সোজা এগিয়ে ডানে মোড় নিন।')" class="p-3.5 bg-[#222a3d] hover:bg-[#2d3449] rounded-2xl border border-[#475569] cursor-pointer flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <span class="material-symbols-outlined text-[#facc15] text-[28px]">local_pharmacy</span>
+                <div>
+                  <span class="text-base font-bold text-[#ffecb9] block">নিকটবর্তী ফার্মেসি (১৫০ মিটার)</span>
+                  <span class="text-xs text-[#d1c6ab]">লাজ ফার্মা • পথ নির্দেশ শুনুন</span>
+                </div>
+              </div>
+              <span class="material-symbols-outlined text-[#7bd0ff]">directions_walk</span>
+            </div>
+            <div onclick="speakText('নিকটবর্তী সরকারি হাসপাতাল ঢাকা মেডিকেল, সোজা ৩ কিলোমিটার দূরে। রিকশা বা সিএনজি নেওয়ার পরামর্শ দেওয়া হচ্ছে।')" class="p-3.5 bg-[#222a3d] hover:bg-[#2d3449] rounded-2xl border border-[#475569] cursor-pointer flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <span class="material-symbols-outlined text-[#ffb4ab] text-[28px]">local_hospital</span>
+                <div>
+                  <span class="text-base font-bold text-[#ffecb9] block">নিকটবর্তী হাসপাতাল</span>
+                  <span class="text-xs text-[#d1c6ab]">ঢাকা মেডিকেল • ৩ কি.মি.</span>
+                </div>
+              </div>
+              <span class="material-symbols-outlined text-[#7bd0ff]">directions</span>
+            </div>
+          </div>
+          <button onclick="closeModal('modal-navigate')" class="w-full py-3 bg-[#7bd0ff] text-[#001e2c] font-black rounded-xl text-base">বন্ধ করুন (Close)</button>
+        </div>
+      </div>
+
+      <!-- MODALS: Emergency SOS -->
+      <div id="modal-sos" class="hidden fixed inset-0 z-50 bg-[#060e20]/95 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-[#4d0006] border-t-4 sm:border-4 border-[#ffb4ab] w-full max-w-xl rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl flex flex-col gap-4 text-left">
+          <div class="flex items-center justify-between pb-3 border-b border-[#ffb4ab]/30">
+            <div class="flex items-center gap-3">
+              <div class="w-12 h-12 rounded-full bg-[#ffb4ab] text-[#690005] flex items-center justify-center font-bold">
+                <span class="material-symbols-outlined text-[32px]">sos</span>
+              </div>
+              <div>
+                <h3 class="text-2xl font-black text-white">জরুরি সহায়তা (Emergency SOS)</h3>
+                <p class="text-xs text-[#ffdad6] font-bold">বাংলাদেশ জরুরি হেল্পলাইন</p>
+              </div>
+            </div>
+            <button onclick="closeModal('modal-sos')" class="w-10 h-10 rounded-full bg-[#93000a] text-white flex items-center justify-center text-xl font-bold">✕</button>
+          </div>
+          <div class="flex flex-col gap-3">
+            <a href="tel:999" class="p-4 bg-[#93000a] hover:bg-[#ba1a1a] rounded-2xl border-2 border-[#ffb4ab] text-white flex items-center justify-between font-black text-lg shadow-lg">
+              <div class="flex items-center gap-3">
+                <span class="material-symbols-outlined text-[34px]">emergency</span>
+                <div>
+                  <span class="block text-2xl leading-none">৯৯৯ (999)</span>
+                  <span class="text-xs text-[#ffdad6] font-normal">পুলিশ • অ্যাম্বুলেন্স • ফায়ার সার্ভিস</span>
+                </div>
+              </div>
+              <span class="px-4 py-2 bg-white text-[#93000a] rounded-xl font-black text-sm">কল করুন</span>
+            </a>
+            <a href="tel:109" class="p-4 bg-[#690005] hover:bg-[#93000a] rounded-2xl border border-[#ffb4ab]/60 text-white flex items-center justify-between font-bold text-lg">
+              <div class="flex items-center gap-3">
+                <span class="material-symbols-outlined text-[34px]">support_agent</span>
+                <div>
+                  <span class="block text-2xl leading-none">১০৯ (109)</span>
+                  <span class="text-xs text-[#ffdad6] font-normal">নারী ও শিশু নির্যাতন প্রতিরোধ সেল</span>
+                </div>
+              </div>
+              <span class="px-4 py-2 bg-[#ffb4ab] text-[#690005] rounded-xl font-black text-sm">কল করুন</span>
+            </a>
+          </div>
+          <button onclick="closeModal('modal-sos')" class="w-full py-3 bg-[#ffdad6] text-[#690005] font-black rounded-xl text-base">ফিরে যান (Return)</button>
+        </div>
+      </div>
+
+      <!-- MODALS: Accessibility & Settings -->
+      <div id="modal-settings" class="hidden fixed inset-0 z-50 bg-[#060e20]/90 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-[#131b2e] border-t-2 sm:border-2 border-[#facc15] w-full max-w-xl rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl flex flex-col gap-4 text-left max-h-[90vh] overflow-y-auto">
+          <div class="flex items-center justify-between pb-3 border-b border-[#2d3449]">
+            <div class="flex items-center gap-3">
+              <span class="material-symbols-outlined text-[#facc15] text-[32px]">settings_accessibility</span>
+              <div>
+                <h3 class="text-2xl font-black text-[#ffecb9]">প্রবেশগম্যতা ও সেটিংস</h3>
+                <p class="text-xs text-[#7bd0ff] font-bold">Accessibility Preferences</p>
+              </div>
+            </div>
+            <button onclick="closeModal('modal-settings')" class="w-10 h-10 rounded-full bg-[#2d3449] text-white flex items-center justify-center text-xl font-bold">✕</button>
+          </div>
+          
+          <div class="space-y-3 text-sm text-[#dae2fd]">
+            <div class="flex items-center justify-between p-3.5 bg-[#222a3d] rounded-xl border border-[#2d3449]">
+              <span class="font-bold">উচ্চ কনট্রাস্ট মোড (High Contrast)</span>
+              <button onclick="toggleHighContrast()" id="btn-toggle-contrast" class="px-3 py-1.5 bg-[#facc15] text-[#000] font-black rounded-lg text-xs">সক্রিয় (Active)</button>
+            </div>
+            <div class="flex items-center justify-between p-3.5 bg-[#222a3d] rounded-xl border border-[#2d3449]">
+              <span class="font-bold">হ্যাপটিক কম্পন (Haptic Vibration)</span>
+              <button onclick="toggleHaptics()" id="btn-toggle-haptics" class="px-3 py-1.5 bg-[#facc15] text-[#000] font-black rounded-lg text-xs">চালু (On)</button>
+            </div>
+            <div class="flex items-center justify-between p-3.5 bg-[#222a3d] rounded-xl border border-[#2d3449]">
+              <span class="font-bold">কণ্ঠস্বরের গতি (Speech Speed)</span>
+              <button onclick="toggleSpeechRate()" class="px-3 py-1.5 bg-[#2d3449] text-[#facc15] border border-[#facc15] font-black rounded-lg text-xs">পরিবর্তন করুন</button>
+            </div>
+          </div>
+          <button onclick="closeModal('modal-settings')" class="w-full py-3 bg-[#facc15] text-[#000] font-black rounded-xl text-base">সংরক্ষণ করুন (Save & Close)</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Audio Engine & Interactivity Scripts -->
+  <script>
+    // Audio Engine State
+    let speechRate = 1.0;
+    const rates = [1.0, 1.25, 1.5, 0.8];
+    const rateLabels = ['১.০x', '১.২x', '১.৫x', '০.৮x'];
+    let rateIndex = 0;
+    let hapticsEnabled = true;
+
+    // Double tap tracker
+    const lastTapMap = {};
+
+    function triggerHaptic(type = 20) {
+      if (hapticsEnabled && window.navigator && window.navigator.vibrate) {
+        window.navigator.vibrate(type);
+      }
+    }
+
+    // Bangla Speech Synthesizer
+    function speakText(text) {
+      triggerHaptic(25);
+      
+      // Update Live Audio HUD
+      const hud = document.getElementById('speech-text');
+      if (hud) hud.innerText = text;
+
+      if (!('speechSynthesis' in window)) {
+        console.warn('Speech synthesis not supported');
+        return;
+      }
+
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.rate = speechRate;
+
+      // Locate Bengali voice if available
+      const voices = window.speechSynthesis.getVoices();
+      const bnVoice = voices.find(v => v.lang.startsWith('bn') || v.name.toLowerCase().includes('bangla') || v.name.toLowerCase().includes('bengali'));
+      if (bnVoice) {
+        utterance.voice = bnVoice;
+        utterance.lang = bnVoice.lang;
+      } else {
+        utterance.lang = 'bn-BD';
+      }
+
+      window.speechSynthesis.speak(utterance);
+    }
+
+    // 1-Tap Speak, 2-Tap Open Logic
+    function handleQuadClick(id, spokenText, modalId) {
+      const now = Date.now();
+      const last = lastTapMap[id] || 0;
+      const diff = now - last;
+      lastTapMap[id] = now;
+
+      if (diff < 500) {
+        // Double tap -> Open
+        triggerHaptic([30, 50, 30]);
+        openModal(modalId);
+        speakText(`${spokenText} খোলা হচ্ছে।`);
+      } else {
+        // Single tap -> Speak preview
+        speakText(spokenText + ' খুলতে দ্রুত দুইবার চাপুন।');
+      }
+    }
+
+    function toggleSpeechRate() {
+      rateIndex = (rateIndex + 1) % rates.length;
+      speechRate = rates[rateIndex];
+      const lbl = rateLabels[rateIndex];
+      document.getElementById('speech-rate-label').innerText = lbl;
+      speakText(`কণ্ঠস্বরের গতি ${lbl} করা হয়েছে।`);
+    }
+
+    function speakGuidanceRule() {
+      speakText('অডিও নির্দেশিকা: সোনার আলোতে যেকোনো বাটন ১ বার চাপলে কথা শুনবেন, এবং পরপর দ্রুত ২ বার চাপলে সেবাটি খুলবে।');
+    }
+
+    function repeatCurrentHudSpeech() {
+      const current = document.getElementById('speech-text').innerText;
+      speakText(current);
+    }
+
+    function speakCurrentTime() {
+      const now = new Date();
+      const hours = now.getHours();
+      const mins = now.getMinutes();
+      
+      // Convert to Bengali Numerals
+      const toBnDigits = (n) => String(n).replace(/\d/g, d => "০১২৩৪৫৬৭৮৯"[d]);
+      const bnTime = `${toBnDigits(hours > 12 ? hours - 12 : (hours === 0 ? 12 : hours))}:${toBnDigits(mins < 10 ? '0' + mins : mins)}`;
+      const period = hours >= 12 ? 'বিকাল' : 'সকাল';
+      
+      const timeSpeech = `এখন সময় ${period} ${bnTime} মিনিট। স্থান ঢাকা, বাংলাদেশ।`;
+      speakText(timeSpeech);
+    }
+
+    // Update greeting and dynamic clock
+    function updateClockGreeting() {
+      const now = new Date();
+      const hours = now.getHours();
+      const mins = now.getMinutes();
+      
+      const toBnDigits = (n) => String(n).replace(/\d/g, d => "০১২৩৪৫৬৭৮৯"[d]);
+      const formatted = `${toBnDigits(hours > 12 ? hours - 12 : (hours === 0 ? 12 : hours))}:${toBnDigits(mins < 10 ? '0' + mins : mins)}`;
+      
+      let greeting = 'শুভ সকাল';
+      let greetingEn = '(Good Morning)';
+      let icon = 'wb_sunny';
+
+      if (hours >= 12 && hours < 16) {
+        greeting = 'শুভ দুপুর';
+        greetingEn = '(Good Afternoon)';
+        icon = 'wb_sunny';
+      } else if (hours >= 16 && hours < 19) {
+        greeting = 'শুভ বিকাল';
+        greetingEn = '(Good Evening)';
+        icon = 'wb_twilight';
+      } else if (hours >= 19 || hours < 5) {
+        greeting = 'শুভ রাত্রি';
+        greetingEn = '(Good Night)';
+        icon = 'bedtime';
+      }
+
+      const greetEl = document.getElementById('greeting-text');
+      const greetEnEl = document.getElementById('greeting-en');
+      const locEl = document.getElementById('location-time-label');
+      const iconEl = document.getElementById('greeting-icon');
+
+      if (greetEl) greetEl.innerText = greeting;
+      if (greetEnEl) greetEnEl.innerText = greetingEn;
+      if (iconEl) iconEl.innerText = icon;
+      if (locEl) {
+        locEl.innerHTML = `<span class="material-symbols-outlined text-[18px] text-[#facc15]">location_on</span>ঢাকা • ${greeting.replace('শুভ ', '')} ${formatted}`;
+      }
+    }
+    updateClockGreeting();
+    setInterval(updateClockGreeting, 30000);
+
+    // Voice Assistant Simulated Trigger
+    function triggerVoiceAssistant() {
+      triggerHaptic(50);
+      const dockBn = document.getElementById('dock-status-bn');
+      const dockEn = document.getElementById('dock-status-en');
+      const micIcon = document.getElementById('mic-icon');
+
+      dockBn.innerText = "শুনছি...";
+      dockEn.innerText = "LISTENING NOW";
+      micIcon.innerText = "settings_voice";
+      speakText('আমি শুনছি, বলুন আপনি কী করতে চান?');
+
+      setTimeout(() => {
+        dockBn.innerText = "কথা বলুন";
+        dockEn.innerText = "TAP TO SPEAK";
+        micIcon.innerText = "mic";
+      }, 3500);
+    }
+
+    function readScreenSummary() {
+      speakText('পর্দার সারসংক্ষেপ: আপনার সামনে চারটি প্রধান সেবা রয়েছে। ১ নম্বর দেখা, ২ নম্বর শোনা, ৩ নম্বর সহজ করা, এবং ৪ নম্বর পথ দেখানো। নিচে জরুরি এস ও এস বাটন রয়েছে।');
+    }
+
+    // Modal Manager
+    function openModal(id) {
+      triggerHaptic(30);
+      const modal = document.getElementById(id);
+      if (modal) modal.classList.remove('hidden');
+    }
+    function closeModal(id) {
+      triggerHaptic(20);
+      const modal = document.getElementById(id);
+      if (modal) modal.classList.add('hidden');
+    }
+
+    // Camera Scan Simulation
+    function simulateScan(result) {
+      const resultBox = document.getElementById('scan-result');
+      resultBox.innerText = result;
+      speakText(result);
+    }
+
+    // Bottom Navigation Switcher
+    function setNavTab(tab) {
+      triggerHaptic(20);
+      const tabs = ['home', 'services', 'messages', 'settings'];
+      tabs.forEach(t => {
+        const btn = document.getElementById(`nav-btn-${t}`);
+        const dot = document.getElementById(`nav-dot-${t}`);
+        if (t === tab) {
+          btn.className = "flex flex-col items-center justify-center min-w-[68px] min-h-[52px] rounded-xl px-2 py-1 transition-all text-[#facc15] font-black cursor-pointer";
+          if (dot) dot.className = "w-1.5 h-1.5 rounded-full bg-[#facc15] mt-0.5";
+        } else {
+          btn.className = "flex flex-col items-center justify-center min-w-[68px] min-h-[52px] rounded-xl px-2 py-1 transition-all text-[#d1c6ab] hover:text-[#ffffff] cursor-pointer";
+          if (dot) dot.className = "w-1.5 h-1.5 rounded-full bg-transparent mt-0.5";
+        }
+      });
+
+      if (tab === 'home') speakText('মূল পাতা নির্বাচিত হয়েছে।');
+      if (tab === 'services') {
+        openModal('modal-see');
+        speakText('সেবা তালিকা প্রদর্শিত হচ্ছে।');
+      }
+      if (tab === 'messages') speakText('বার্তা পাতা: আপনার কোনো নতুন অপঠিত জরুরি বার্তা নেই।');
+      if (tab === 'settings') {
+        openModal('modal-settings');
+        speakText('প্রবেশগম্যতা সেটিংস খোলা হয়েছে।');
+      }
+    }
+
+    function toggleHighContrast() {
+      speakText('উচ্চ কনট্রাস্ট মোড সর্বদা সক্রিয় রাখা হয়েছে।');
+    }
+    function toggleHaptics() {
+      hapticsEnabled = !hapticsEnabled;
+      document.getElementById('btn-toggle-haptics').innerText = hapticsEnabled ? 'চালু (On)' : 'বন্ধ (Off)';
+      speakText(`হ্যাপটিক কম্পন ${hapticsEnabled ? 'চালু' : 'বন্ধ'} করা হয়েছে।`);
+    }
+
+    // Ensure voices load
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.onvoiceschanged = () => {
+        window.speechSynthesis.getVoices();
+      };
+    }
+  </script>
+</body>
+</html>
